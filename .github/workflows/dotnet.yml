@@ -19,6 +19,9 @@ permissions:
 jobs:
   build-test-pack:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for NuGet trusted publishing (OIDC)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -29,6 +32,7 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore PiiMasking.sln
@@ -58,10 +62,17 @@ jobs:
           name: nuget-packages
           path: ./artifacts/*.*
 
+      - name: NuGet login (OIDC to temporary API key)
+        if: github.event_name == 'release'
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Publish to NuGet.org
         if: github.event_name == 'release'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push ./artifacts/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           if compgen -G "./artifacts/*.snupkg" > /dev/null; then
