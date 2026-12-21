@@ -24,6 +24,7 @@ Supported target frameworks:
 
 - `net8.0`
 - `net10.0`
+- `net11.0`
 
 ## Installation
 
@@ -306,7 +307,8 @@ The `.github/workflows/dotnet.yml` workflow:
 
 To publish from CI:
 
-1. Add a `NUGET_API_KEY` repository secret with permission to push `PiiMasking.Core` and `PiiMasking.AspNetCore`.
+1. Configure a [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) policy on nuget.org for this repository and the `dotnet.yml` workflow, covering `PiiMasking.Core` and `PiiMasking.AspNetCore`.
+   - Add a `NUGET_USER` repository secret containing your nuget.org username (profile name, not email).
 2. Publish a GitHub release with the target version tag, such as `1.0.1` or `v1.0.1`.
 3. Confirm the published packages on [nuget.org](https://www.nuget.org/).
 
